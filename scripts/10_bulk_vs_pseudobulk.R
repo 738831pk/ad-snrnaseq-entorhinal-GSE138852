@@ -230,7 +230,7 @@ p_heat <- ggplot(heat_df, aes(x = dataset, y = gene, fill = stat_cap)) +
   geom_vline(xintercept = 5.5, linewidth = 0.8, color = "black") +
   labs(
     title = "Cell-type signals vs whole-tissue synthetic bulk and GSE159699 bulk",
-    subtitle = "* indicates padj < 0.05 & |unshrunken log2FC| > 0.58; grey = not tested / low count",
+    subtitle = "* indicates padj < 0.05 & |unshrunken log2FC| > 0.58; blank = not tested / low count",
     x = NULL, y = NULL
   ) +
   theme_minimal(base_size = 10) +

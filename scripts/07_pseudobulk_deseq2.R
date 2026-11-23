@@ -110,20 +110,25 @@ lab_df <- v_all %>%
   group_by(cell_type) %>%
   slice_min(order_by = padj, n = 5, with_ties = FALSE) %>%
   ungroup()
+mg_extra <- v_all %>%
+  filter(cell_type == "mg", gene %in% c("SPP1", "CX3CR1"))
+lab_df <- bind_rows(lab_df, mg_extra) %>%
+  distinct(cell_type, gene, .keep_all = TRUE)
 
 p_vol <- ggplot(v_all, aes(x = log2FoldChange, y = neglog10p, color = status)) +
   geom_point(alpha = 0.55, size = 1.1) +
   scale_color_manual(values = c("Up in AD" = "#d62728", "Down in AD" = "#1f77b4", "NS" = "grey75")) +
   geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed", linewidth = 0.35, color = "grey40") +
   geom_hline(yintercept = -log10(padj_cut), linetype = "dashed", linewidth = 0.35, color = "grey40") +
-  geom_text_repel(data = lab_df, aes(label = gene), size = 2.6, max.overlaps = 15, show.legend = FALSE) +
+  geom_text_repel(data = lab_df, aes(label = gene), size = 2.6, box.padding = 0.45, point.padding = 0.25, force = 2, min.segment.length = 0, max.overlaps = 20, seed = 42, show.legend = FALSE) +
   facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
   labs(
     title = "Pseudobulk DESeq2 by cell type (AD vs ct, n=3 vs 3 pooled libraries)",
     subtitle = "Cutoffs: padj < 0.05 & |unshrunken log2FC| > 0.58",
     x = "Unshrunken log2 fold change (AD / ct)",
     y = "-log10(padj)",
-    color = NULL
+    color = NULL,
+    caption = "Note: y-axes differ per panel."
   ) +
   theme_bw(base_size = 10) +
   theme(legend.position = "bottom")

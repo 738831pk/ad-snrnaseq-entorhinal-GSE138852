@@ -1,15 +1,17 @@
 name: geo-de
 channels:
-  - conda-forge
+- conda-forge
+- bioconda
 dependencies:
-  - r-base
-  - r-data.table
-  - r-ggplot2
-  - r-ggrepel
-  - r-pheatmap
-  - bioconductor-geoquery
-  - bioconductor-deseq2
-  - bioconductor-apeglm
-  - bioconductor-clusterprofiler
-  - bioconductor-org.hs.eg.db
-  - bioconductor-enrichplot
+- r-base
+- r-data.table
+- r-dplyr
+- r-ggplot2
+- r-ggrepel
+- r-pheatmap
+- bioconductor-geoquery
+- bioconductor-deseq2
+- bioconductor-apeglm
+- bioconductor-clusterprofiler
+- bioconductor-org.hs.eg.db
+- bioconductor-enrichplot
