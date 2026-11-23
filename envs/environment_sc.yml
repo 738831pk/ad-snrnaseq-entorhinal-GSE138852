@@ -1,0 +1,14 @@
+name: sc
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - scanpy
+  - pandas
+  - numpy
+  - matplotlib
+  - seaborn
+  - python-igraph
+  - leidenalg
+  - jupyterlab
+  - pip
