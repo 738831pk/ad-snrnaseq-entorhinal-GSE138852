@@ -1,0 +1,8 @@
+data/
+*.gz
+*.h5
+*.h5ad
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
