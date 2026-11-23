@@ -1,16 +1,16 @@
 # Alzheimer's Disease Single-Nucleus RNA-seq & Pseudobulk Analysis (GSE138852)
 
-Cell-type-resolved single-nucleus RNA-seq (snRNA-seq) analysis of human entorhinal cortex nuclei from **GSE138852** (Grubman et al., *Nature Neuroscience* 2019), paired with a synthetic whole-tissue bulk dilution test and comparison against lateral temporal lobe whole-tissue bulk RNA-seq (**GSE159699**, companion repository `ad-immune-deseq2`).
+Cell-type-resolved single-nucleus RNA-seq (snRNA-seq) analysis of human entorhinal cortex nuclei from **GSE138852** (Grubman et al., *Nat Neurosci* 2019;22:2087-2097, `doi:10.1038/s41593-019-0539-4`), paired with a synthetic whole-tissue bulk dilution test and comparison against lateral temporal lobe whole-tissue bulk RNA-seq (**GSE159699**, companion repository [`ad-temporal-lobe-rnaseq-GSE159699`](https://github.com/738831pk/ad-temporal-lobe-rnaseq-GSE159699)).
 
 ## Research Questions
 
-1. Which brain cell types drive Alzheimer's disease (AD) transcriptional and neuroinflammatory changes when resolved from bulk tissue?
+1. Which brain cell types show Alzheimer's disease (AD) transcriptional and neuroinflammatory changes when resolved from bulk tissue?
 2. Do human AD microglia exhibit a canonical pro-inflammatory / DAM-like activation state in GSE138852 when tested at the library replicate level (avoiding cell-level pseudoreplication)?
 3. How do whole-tissue bulk RNA-seq signals distort or dilute cell-type-specific transcriptional shifts?
 
 ## Dataset & Experimental Design
 
-- **Source:** NCBI GEO **GSE138852** (post-mortem human entorhinal cortex snRNA-seq).
+- **Source:** NCBI GEO **GSE138852** (post-mortem human entorhinal cortex snRNA-seq; Grubman et al., *Nat Neurosci* 2019;22:2087-2097, `doi:10.1038/s41593-019-0539-4`).
 - **Matrix & annotations:** 13,214 nuclei × 10,850 genes (`11,884` retained after removing author-annotated `doublet` and `unID` nuclei). Downstream analyses use the author-provided cell-type labels (`oligo`, `astro`, `OPC`, `neuron`, `mg`, `endo`) after checking canonical marker expression.
 - **Replicate structure (`n = 3` vs `n = 3`):** Six 10x Chromium libraries (`AD1_AD2`, `AD3_AD4`, `AD5_AD6` vs `Ct1_Ct2`, `Ct3_Ct4`, `Ct5_Ct6`); library names (e.g. `AD1_AD2`) suggest two donors per library (inferred; donor IDs are not provided in the GEO files). Because each library contains only AD or only control nuclei and donor-level barcodes are absent, all inferential tests treat **library (`n = 3` AD vs `n = 3` ct)** as the replicate unit.
 - **Marker coverage:** 9 of 12 targeted microglial markers are present in the 10,850-gene matrix (`TYROBP`, `APOE`, `C1QA`, `C1QB`, `C1QC`, `SPP1`, `LPL`, `P2RY12`, `CX3CR1`); **`TREM2`, `CD68`, and `CST7` are absent**.
@@ -56,14 +56,14 @@ Raw counts were summed per `library × cell_type` for cell types with at least 1
 | `mg` | 6,574 | 21 (12 / 9) | 27 / 64 | 103 (28 / 75) | 27 | `CD163` (+5.03), `DPYD` (+2.57), `FKBP5` (+2.82), `SPP1` (+1.66), `CX3CR1` (-2.66); **suppressed** chemokine signaling (-2.21 to -2.43); activated ER stress (+1.90) & mito ATP synthesis (+2.19, `MT-`-dependent) |
 | `neuron` | 9,883 | 3 (0 / 3) | 0 / 0 | 43 (41 / 2) | 2 | `CCK` (-2.20), `CXCL14` (-2.72), `DLX6-AS1` (-2.58) down; oligodendrocyte dev. (+2.33, ambient RNA confounder); suppressed synapse assembly (-1.55) |
 
-**Sensitivity check (`MT-` gene removal, `scripts/11_sensitivity_no_mt_gsea.R`):** Removing all 11 mitochondrial-encoded (`MT-`) genes from the GSEA ranked lists drops all 9 significant positive OXPHOS/ETC/ATP-synthesis terms in `mg` to **0** (`103 -> 83` total GSEA terms), while ER-stress and protein-folding activation persist (`protein folding` `NES = +2.09`, `ER stress` `NES = +1.93`). In `neuron`, removing `MT-` genes shifts OXPHOS/ETC terms from `0` to **4 suppressed** nuclear-encoded terms (`NES = -1.79` to `-1.80`, `p.adjust = 0.029–0.046`). No OXPHOS/ETC terms were significant before or after `MT-` removal in `oligo`, `astro`, or `OPC`.
+**Sensitivity check (`MT-` gene removal, `scripts/11_sensitivity_no_mt_gsea.R`):** Removing all 11 mitochondrial-encoded (`MT-`) genes from the GSEA ranked lists drops all 9 significant positive OXPHOS/ETC/ATP-synthesis terms in `mg` to **0** (`103 -> 83` total GSEA terms), while ER-stress and protein-folding activation persist (`protein folding` `NES = +2.09`, `ER stress` `NES = +1.93`). In `neuron`, removing `MT-` genes shifts OXPHOS/ETC terms from `0` to **4 suppressed** nuclear-encoded terms (`NES = -1.79` to `-1.80`, `p.adjust = 0.029–0.046`; **post hoc, exploratory**). No OXPHOS/ETC terms were significant before or after `MT-` removal in `oligo`, `astro`, or `OPC`. Note also that `CD163` is commonly a perivascular/border-macrophage marker, so the author-labeled `mg` group may include non-microglial macrophages. Likewise, the 64 downregulated GO BP ORA terms in `mg` come from only 9 downregulated DE genes (`RP11-480C22.1`, `CX3CR1`, `CCL3`, `CD83`, `OLR1`, `MCF2L2`, `SRGN`, `LPAR6`, `CCK`) mapping to heavily overlapping GO terms and are not treated as headline findings.
 
 ![Pseudobulk volcano](results/figures/phase3_pseudobulk_volcano.png)
 ![Top GSEA terms](results/figures/phase3_gsea_top_terms.png)
 
 ### 4. Bulk Dilution Test & Comparison with GSE159699 (bulk, lateral temporal lobe) (Phase 4)
 
-Summing all 11,884 GSE138852 entorhinal cortex nuclei per library into a **synthetic whole-tissue bulk** (`syn_bulk`) and comparing against companion Project 1 (**GSE159699**, lateral temporal lobe whole-tissue bulk RNA-seq, `AD vs Old`, `861` sig DE genes [`428` up, `433` down] at `padj < 0.05` & unshrunken `|log2FC| > 0.58`; `415` GSEA GO BP terms) illustrates how pooled profiles behave across brain regions and RNA compartments (entorhinal cortex nuclei vs lateral temporal lobe whole-tissue RNA):
+Summing all 11,884 GSE138852 entorhinal cortex nuclei per library into a **synthetic whole-tissue bulk** (`syn_bulk`) and comparing against companion Project 1 (**GSE159699**, lateral temporal lobe whole-tissue bulk RNA-seq, `AD vs Old`, `861` sig DE genes [`428` up, `433` down] at `padj < 0.05` & unshrunken `|log2FC| > 0.58`; `415` GSEA GO BP terms) illustrates how pooled profiles behave across brain regions and RNA compartments (entorhinal cortex nuclei vs lateral temporal lobe whole-tissue RNA). Because `syn_bulk` is the sum of the same GSE138852 nuclei, DE recovery in `syn_bulk` holds by construction (a demonstration of pooling/dilution behaviour, not independent evidence):
 
 | Dataset | Sig DE | vs GSE138852 `syn_bulk` (Spearman ρ, DE recovered) | vs Project 1 GSE159699 (Spearman ρ, DE recovered) | GSEA overlap w/ GSE159699 (same / opp) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -82,15 +82,30 @@ Summing all 11,884 GSE138852 entorhinal cortex nuclei per library into a **synth
 
 ---
 
+## What This Shows and Does Not Show
+
+**Answering Research Question 2 (Microglial DAM / pro-inflammatory activation in GSE138852):**
+
+- **What this shows:**
+  - At the library replicate level (`n = 3` AD vs `n = 3` ct), there is **no clear canonical DAM or broad pro-inflammatory activation signature** in GSE138852 microglia (`mg`).
+  - Exploratory, uncorrected library-level marker checks and pseudobulk DESeq2 show higher `SPP1` (`+1.66` unshrunken `log2FC`, `padj = 0.041`) and lower homeostatic `CX3CR1` (`-2.66`, `padj = 0.0083`), while complement (`C1QA/B/C`), `APOE`, and `TYROBP` are not significantly changed and chemokine-signaling GSEA pathways are suppressed (`NES = -2.21` to `-2.43`).
+  - Pooling the same GSE138852 nuclei into `syn_bulk` demonstrates by construction how rare-cell signals (`mg` < 5% of nuclei) are diluted or masked when cell-type proportions shift.
+- **What this does not show:**
+  - It **does not rule out** canonical DAM activation in human AD microglia: key DAM markers **`TREM2`, `CD68`, and `CST7` are absent** from the 10,850-gene GSE138852 matrix, and `n = 3` vs `n = 3` libraries has very low statistical power.
+  - Because each library contains only AD or only control nuclei (**full library–diagnosis confounding**) and donor IDs are unavailable, observed shifts cannot be separated from library-level technical, sampling, or post-mortem effects.
+  - Because `CD163` is commonly a perivascular/border-macrophage marker and cell labels are author-provided, signals in `mg` cannot be attributed exclusively to parenchymal microglia.
+
+---
+
 ## Confounders & Methodological Limitations
 
 1. **Full confounding of library batch and diagnosis (`n = 3` vs `3`):** Each library contains only AD or only control nuclei, so library batch and diagnosis are fully confounded; with `n = 3` vs `3` libraries, batch and disease effects cannot be separated. Furthermore, inferred donor pooling prevents donor-level covariate adjustment (age, sex, PMI, APOE genotype) and limits exact non-parametric `p`-values to `>= 0.10`.
 2. **Single-library clustering dominance:** Both global UMAP and microglial subclusters show strong single-library concentration (`AD1_AD2`, `AD3_AD4`, `Ct3_Ct4`), and exploratory composition/marker tests (`n = 3` vs `3`) are uncorrected.
 3. **Nuclei vs whole-tissue RNA & author cell-type labels:** Comparisons against GSE159699 cross both brain region (entorhinal cortex vs lateral temporal lobe) and RNA compartment (snRNA-seq nuclear RNA, enriched for pre-mRNA/intronic transcripts, vs whole-tissue bulk RNA). Cell-type definitions rely on the author-provided labels from GSE138852 rather than de novo reference mapping.
 4. **Ambient oligodendrocyte RNA in AD neurons:** `oligodendrocyte development` (`NES = +2.33`) and `glial cell development` (`+2.15`) top neuronal GSEA in AD, consistent with ambient RNA contamination from AD libraries containing 63%–89% oligodendrocytes.
-5. **Mitochondrial / OXPHOS direction flip (`MT-`-gene dependence):** 13 of 15 shared `mg` vs GSE159699 GSEA pathways have opposite signs (OXPHOS activated in GSE138852 `mg`, suppressed in GSE159699 bulk). Removing all 11 `MT-` genes eliminates all 9 positive OXPHOS/ETC terms in `mg` (`9 -> 0`) and uncovers 4 suppressed nuclear-encoded ETC terms in `neuron` (`0 -> 4`, `NES = -1.79` to `-1.80`). One hypothesis—supported by higher `pct_counts_mt` in `AD1_AD2`/`AD5_AD6` (`0.90%–0.92%` vs `0.08%–0.33%` in controls) and the absence of `MT-` genes in GSE159699—is differential retention of cytoplasmic/mitochondrial reads across libraries, though batch-diagnosis confounding prevents separating technical retention from biology.
+5. **Mitochondrial / OXPHOS direction flip (`MT-`-gene dependence):** 13 of 15 shared `mg` vs GSE159699 GSEA pathways have opposite signs (OXPHOS activated in GSE138852 `mg`, suppressed in GSE159699 bulk). Removing all 11 `MT-` genes eliminates all 9 positive OXPHOS/ETC terms in `mg` (`9 -> 0`) and uncovers 4 suppressed nuclear-encoded ETC terms in `neuron` (`0 -> 4`, `NES = -1.79` to `-1.80`; post hoc, exploratory). One hypothesis—consistent with higher `pct_counts_mt` in `AD1_AD2`/`AD5_AD6` (`0.90%–0.92%` vs `0.08%–0.33%` in controls) and the absence of `MT-` genes in GSE159699—is differential retention of cytoplasmic/mitochondrial reads across libraries. Notably, `AD3_AD4` has low `pct_counts_mt` (`0.12%`) like controls, so this pattern appears in only 2 of 3 AD libraries and may be library-specific; batch-diagnosis confounding prevents separating technical retention from biology.
 6. **Shrinkage sensitivity on low-count microglial genes:** `apeglm` raised a line-search warning in `mg` and over-shrank non-top markers (`P2RY12`, `C1QA/B/C`, `APOE`, `TYROBP`, and 5 downregulated DE genes) toward `0`; DE thresholding therefore uses **unshrunken `log2FC`** (with `apeglm` estimates retained in `log2FoldChange_shrunk`) and GSEA ranks by unshrunken DESeq2 Wald `stat`.
-7. **Shared proteostasis stress (`protein folding`):** Activated across all 5 cell types (`NES = 1.85–2.12`); with `n = 3` vs `3` libraries, AD unfolded-protein stress cannot be cleanly separated from post-mortem or nuclei-isolation stress.
+7. **Shared pan-cell-type stress (`FKBP5`, `NEAT1`, `protein folding`):** `FKBP5`, `NEAT1`, and `protein folding` (`NES = 1.85–2.12`) shift upward across all 5 cell types from the same libraries, which is also consistent with a library-wide or post-mortem/nuclei-isolation stress effect that cannot be separated from AD biology at `n = 3` vs `3`.
 
 ---
 
@@ -102,7 +117,7 @@ ad-snrna-microglia/
 │   ├── environment_sc.yml          # Python 3.11 + Scanpy single-cell environment
 │   └── environment_r.yml           # R + DESeq2/apeglm/clusterProfiler environment
 ├── external/project1/
-│   ├── DE_primary_excl2.csv        # GSE159699 bulk DE table (from ad-immune-deseq2)
+│   ├── DE_primary_excl2.csv        # GSE159699 bulk DE table (from ad-temporal-lobe-rnaseq-GSE159699)
 │   ├── GSEA_GO_BP.csv              # GSE159699 bulk GO BP GSEA table
 │   └── SOURCE.txt                  # Source repository commit hash
 ├── scripts/

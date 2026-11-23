@@ -1,5 +1,6 @@
-source_repo: ad-immune-deseq2 (GSE159699 bulk RNA-seq, lateral temporal lobe, AD vs Old)
+source_repo: ad-temporal-lobe-rnaseq-GSE159699 (https://github.com/738831pk/ad-temporal-lobe-rnaseq-GSE159699)
+description: GSE159699 bulk RNA-seq, lateral temporal lobe, AD vs Old
 commit: 0f10b85a0c9ff72715e186757e9a0ad7e9f28317
 files:
-  - results/tables/DE_primary_excl2.csv
-  - results/tables/GSEA_GO_BP.csv
+- results/tables/DE_primary_excl2.csv
+- results/tables/GSEA_GO_BP.csv
