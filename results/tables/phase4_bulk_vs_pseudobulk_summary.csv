@@ -1,0 +1,7 @@
+"dataset","n_sig_DE","rho_vs_synBulk","DE_recovered_synBulk_sameDir","DE_flipped_synBulk_sig","DE_sameDir_synBulk_pct","shared_genes_P1","rho_vs_P1_GSE159699","rho_P1_pval","DE_recovered_P1_sameDir","DE_sameDir_P1_pct","GSEA_overlap_P1","GSEA_P1_sameDir","GSEA_P1_oppDir"
+"oligo",54,0.621,29,0,100,9858,0.184,3.54e-76,6,73.9,1,1,0
+"astro",191,0.648,121,0,100,9747,0.136,2.07e-41,9,63.5,5,4,1
+"OPC",38,0.487,24,0,97.4,9315,0.13,1.9e-36,3,60,3,3,0
+"neuron",3,0.5,3,0,100,9196,0.124,1.11e-32,0,100,2,2,0
+"mg",16,0.392,14,0,100,6224,0.019,0.129,1,54.5,15,2,13
+"syn_bulk",912,1,912,0,100,9912,0.174,1.73e-68,37,68.3,72,60,12
