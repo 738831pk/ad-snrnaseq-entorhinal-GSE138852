@@ -1,0 +1,10 @@
+"ID","Description","NES_orig","p.adjust_orig","NES_noMT","p.adjust_noMT"
+"GO:0006119","oxidative phosphorylation",2.04367491508923,0.00448707624226357,NA,NA
+"GO:0042776","proton motive force-driven mitochondrial ATP synthesis",2.19000933941683,0.00448707624226357,NA,NA
+"GO:0015986","proton motive force-driven ATP synthesis",2.19013353825652,0.00615071526701987,NA,NA
+"GO:0019646","aerobic electron transport chain",1.99953146295591,0.00932437411781904,NA,NA
+"GO:0042773","ATP synthesis coupled electron transport",1.91481623101164,0.0124377388304431,NA,NA
+"GO:0042775","mitochondrial ATP synthesis coupled electron transport",1.91481623101164,0.0124377388304431,NA,NA
+"GO:0006120","mitochondrial electron transport, NADH to ubiquinone",1.97473226035287,0.0173686858338518,NA,NA
+"GO:0022904","respiratory electron transport chain",1.80181618438842,0.0178194531340664,NA,NA
+"GO:0022900","electron transport chain",1.78998568653176,0.0311502676613329,NA,NA

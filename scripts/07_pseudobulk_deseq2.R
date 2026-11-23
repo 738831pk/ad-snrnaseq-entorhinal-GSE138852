@@ -42,14 +42,15 @@ for (ct in cts) {
                           type = "apeglm", quiet = TRUE)
 
   df <- data.frame(
-    gene = rownames(res_shrunk),
-    baseMean = res_shrunk$baseMean,
-    log2FoldChange = res_shrunk$log2FoldChange,
-    lfcSE = res_shrunk$lfcSE,
-    log2FoldChange_raw = res_raw$log2FoldChange,
+    gene = rownames(res_raw),
+    baseMean = res_raw$baseMean,
+    log2FoldChange = res_raw$log2FoldChange,
+    lfcSE = res_raw$lfcSE,
+    log2FoldChange_shrunk = res_shrunk$log2FoldChange,
+    lfcSE_shrunk = res_shrunk$lfcSE,
     stat = res_raw$stat,
-    pvalue = res_shrunk$pvalue,
-    padj = res_shrunk$padj,
+    pvalue = res_raw$pvalue,
+    padj = res_raw$padj,
     stringsAsFactors = FALSE
   )
   df <- df[order(is.na(df$padj), df$padj, df$pvalue), ]
@@ -81,7 +82,7 @@ for (ct in cts) {
 
   if (ct == "mg") {
     cat("\n=== MICROGLIA TARGET MARKERS IN DESEQ2 (mg) ===\n")
-    m_df <- df[df$gene %in% mg_markers, c("gene", "baseMean", "log2FoldChange", "lfcSE", "pvalue", "padj")]
+    m_df <- df[df$gene %in% mg_markers, c("gene", "baseMean", "log2FoldChange", "log2FoldChange_shrunk", "lfcSE", "pvalue", "padj")]
     print(m_df, row.names = FALSE)
   }
 
@@ -119,8 +120,8 @@ p_vol <- ggplot(v_all, aes(x = log2FoldChange, y = neglog10p, color = status)) +
   facet_wrap(~ cell_type, scales = "free_y", ncol = 3) +
   labs(
     title = "Pseudobulk DESeq2 by cell type (AD vs ct, n=3 vs 3 pooled libraries)",
-    subtitle = "Cutoffs: padj < 0.05 & |apeglm log2FC| > 0.58",
-    x = "Shrunken log2 fold change (AD / ct)",
+    subtitle = "Cutoffs: padj < 0.05 & |unshrunken log2FC| > 0.58",
+    x = "Unshrunken log2 fold change (AD / ct)",
     y = "-log10(padj)",
     color = NULL
   ) +
@@ -142,7 +143,7 @@ p_bar <- ggplot(bar_df, aes(x = cell_type, y = count, fill = direction)) +
   scale_fill_manual(values = c("Up in AD" = "#d62728", "Down in AD" = "#1f77b4")) +
   labs(
     title = "Significant pseudobulk DE genes per cell type",
-    subtitle = "DESeq2 (~ condition), n=3 AD vs n=3 ct pooled libraries; padj < 0.05 & |log2FC| > 0.58",
+    subtitle = "DESeq2 (~ condition), n=3 AD vs n=3 ct pooled libraries; padj < 0.05 & |unshrunken log2FC| > 0.58",
     x = "Cell type",
     y = "Number of DE genes (+ up / - down in AD)",
     fill = NULL

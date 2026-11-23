@@ -1,6 +1,6 @@
 "cell_type","genes_tested","sig_padj_only","sig_up","sig_down","sig_total"
-"oligo",10757,55,28,26,54
+"oligo",10757,55,28,27,55
 "astro",10617,191,86,105,191
 "OPC",10104,38,26,12,38
 "neuron",9883,3,0,3,3
-"mg",6574,21,12,4,16
+"mg",6574,21,12,9,21

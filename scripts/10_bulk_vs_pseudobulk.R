@@ -14,8 +14,8 @@ dir.create("results/figures", recursive = TRUE, showWarnings = FALSE)
 padj_cut <- 0.05
 lfc_cut <- 0.58
 cts <- c("oligo", "astro", "OPC", "neuron", "mg")
-p1_de_path <- "/home/PK/ad-immune-deseq2/results/tables/DE_primary_excl2.csv"
-p1_gsea_path <- "/home/PK/ad-immune-deseq2/results/tables/GSEA_GO_BP.csv"
+p1_de_path <- "external/project1/DE_primary_excl2.csv"
+p1_gsea_path <- "external/project1/GSEA_GO_BP.csv"
 
 # 1. Synthetic whole-tissue bulk DESeq2 (all 11,884 retained GSE138852 nuclei summed per library)
 meta <- read.csv("data/pseudobulk/sample_metadata.csv", stringsAsFactors = FALSE)
@@ -38,14 +38,15 @@ res_shrunk <- lfcShrink(dds, coef = "condition_AD_vs_ct", res = res_raw,
                         type = "apeglm", quiet = TRUE)
 
 syn_de <- data.frame(
-  gene = rownames(res_shrunk),
-  baseMean = res_shrunk$baseMean,
-  log2FoldChange = res_shrunk$log2FoldChange,
-  lfcSE = res_shrunk$lfcSE,
-  log2FoldChange_raw = res_raw$log2FoldChange,
+  gene = rownames(res_raw),
+  baseMean = res_raw$baseMean,
+  log2FoldChange = res_raw$log2FoldChange,
+  lfcSE = res_raw$lfcSE,
+  log2FoldChange_shrunk = res_shrunk$log2FoldChange,
+  lfcSE_shrunk = res_shrunk$lfcSE,
   stat = res_raw$stat,
-  pvalue = res_shrunk$pvalue,
-  padj = res_shrunk$padj,
+  pvalue = res_raw$pvalue,
+  padj = res_raw$padj,
   stringsAsFactors = FALSE
 )
 syn_de <- syn_de[order(is.na(syn_de$padj), syn_de$padj, syn_de$pvalue), ]
@@ -86,8 +87,8 @@ if (nrow(syn_gsea) > 0) {
 p1_de <- read.csv(p1_de_path, stringsAsFactors = FALSE)
 p1_gsea <- read.csv(p1_gsea_path, stringsAsFactors = FALSE)
 
-p1_sig_up <- p1_de$gene[!is.na(p1_de$padj) & p1_de$padj < padj_cut & p1_de$log2FC_shrunk > lfc_cut]
-p1_sig_dn <- p1_de$gene[!is.na(p1_de$padj) & p1_de$padj < padj_cut & p1_de$log2FC_shrunk < -lfc_cut]
+p1_sig_up <- p1_de$gene[!is.na(p1_de$padj) & p1_de$padj < padj_cut & p1_de$log2FC > lfc_cut]
+p1_sig_dn <- p1_de$gene[!is.na(p1_de$padj) & p1_de$padj < padj_cut & p1_de$log2FC < -lfc_cut]
 cat(sprintf("\n=== PROJECT 1 BULK (GSE159699, AD vs Old) ===\nTested: %d | Sig (padj<0.05 & |LFC|>0.58): %d (%d up, %d down) | GSEA GO BP: %d\n",
             nrow(p1_de), length(p1_sig_up) + length(p1_sig_dn), length(p1_sig_up), length(p1_sig_dn), nrow(p1_gsea)))
 
@@ -122,17 +123,17 @@ for (nm in c(cts, "syn_bulk")) {
   dir_syn_pct <- if (nrow(sig_in_syn) > 0) mean(sign(sig_in_syn$stat_ct) == sign(sig_in_syn$stat_syn), na.rm = TRUE) * 100 else NA
 
   # Cross-cohort: comparison against Project 1 (GSE159699) bulk
-  m_p1 <- merge(df, p1_de[, c("gene", "log2FC_shrunk", "stat", "padj")],
+  m_p1 <- merge(df, p1_de[, c("gene", "log2FC", "stat", "padj")],
                 by = "gene", suffixes = c("_ct", "_p1"))
   m_p1_ok <- m_p1[!is.na(m_p1$stat_ct) & !is.na(m_p1$stat_p1), ]
   rho_p1 <- suppressWarnings(cor(m_p1_ok$stat_ct, m_p1_ok$stat_p1, method = "spearman"))
   rho_p1_p <- suppressWarnings(cor.test(m_p1_ok$stat_ct, m_p1_ok$stat_p1, method = "spearman")$p.value)
 
   sig_in_p1 <- merge(df_sig[, c("gene", "log2FoldChange", "stat")],
-                     p1_de[, c("gene", "log2FC_shrunk", "stat", "padj")],
+                     p1_de[, c("gene", "log2FC", "stat", "padj")],
                      by = "gene", suffixes = c("_ct", "_p1"))
   rec_p1_same <- sum(!is.na(sig_in_p1$padj) & sig_in_p1$padj < padj_cut &
-                     abs(sig_in_p1$log2FC_shrunk) > lfc_cut &
+                     abs(sig_in_p1$log2FC) > lfc_cut &
                      sign(sig_in_p1$stat_ct) == sign(sig_in_p1$stat_p1))
   dir_p1_pct <- if (nrow(sig_in_p1) > 0) mean(sign(sig_in_p1$stat_ct) == sign(sig_in_p1$stat_p1), na.rm = TRUE) * 100 else NA
 
@@ -178,7 +179,7 @@ key_genes <- c(
 heat_rows <- list()
 for (nm in c(cts, "syn_bulk", "P1_GSE159699")) {
   if (nm == "P1_GSE159699") {
-    sub <- p1_de[p1_de$gene %in% key_genes, c("gene", "log2FC_shrunk", "stat", "padj")]
+    sub <- p1_de[p1_de$gene %in% key_genes, c("gene", "log2FC", "stat", "padj")]
     colnames(sub)[2] <- "lfc"
   } else {
     sub <- de_list[[nm]][de_list[[nm]]$gene %in% key_genes, c("gene", "log2FoldChange", "stat", "padj")]
@@ -229,7 +230,7 @@ p_heat <- ggplot(heat_df, aes(x = dataset, y = gene, fill = stat_cap)) +
   geom_vline(xintercept = 5.5, linewidth = 0.8, color = "black") +
   labs(
     title = "Cell-type signals vs whole-tissue synthetic bulk and GSE159699 bulk",
-    subtitle = "* indicates padj < 0.05 & |apeglm log2FC| > 0.58; grey = not tested / low count",
+    subtitle = "* indicates padj < 0.05 & |unshrunken log2FC| > 0.58; grey = not tested / low count",
     x = NULL, y = NULL
   ) +
   theme_minimal(base_size = 10) +
@@ -262,7 +263,7 @@ p_rec <- ggplot(plot_rec, aes(x = cell_type, y = pct, fill = target)) +
   ylim(0, 108) +
   labs(
     title = "Fraction of cell-type DE genes recovered in bulk RNA-seq",
-    subtitle = "Same-direction significance (padj < 0.05 & |log2FC| > 0.58) in bulk",
+    subtitle = "Same-direction significance (padj < 0.05 & |unshrunken log2FC| > 0.58) in bulk",
     x = "GSE138852 cell type", y = "% of cell-type DE genes recovered", fill = NULL
   ) +
   theme_bw(base_size = 10) +

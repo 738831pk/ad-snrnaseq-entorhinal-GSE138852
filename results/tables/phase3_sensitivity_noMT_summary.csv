@@ -1,0 +1,6 @@
+"cell_type","mt_genes_removed","orig_gsea_total","orig_gsea_act","orig_gsea_sup","noMT_gsea_total","noMT_gsea_act","noMT_gsea_sup","orig_oxphos_sig","noMT_oxphos_sig"
+"mg",11,103,28,75,83,15,68,9,0
+"oligo",11,25,25,0,45,42,3,0,0
+"astro",11,84,78,6,96,88,8,0,0
+"OPC",11,27,8,19,28,8,20,0,0
+"neuron",11,43,41,2,52,47,5,0,4
